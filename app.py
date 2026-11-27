@@ -809,8 +809,7 @@ def main():
     award_days = source_days(all_groups, ASSIGNMENT_FIELD)
     deadline_days = source_days(all_groups, DEADLINE_FIELD)
     assigned_range, deadline_range, selected_weeks = None, None, None
-    st.subheader('Feltöltési időszak')
-    with st.container(border=True):
+    with st.expander('Feltöltési időszak', expanded=True):
         award_column, deadline_column = st.columns(2)
         with award_column:
             by_award = st.toggle('Szűrés az odaítélés dátumára', key=key('filter_award'))
