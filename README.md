@@ -9,7 +9,7 @@
 5. A „Feltöltési időszak” részen igény szerint kapcsold be az odaítélési dátumszűrést, és/vagy válassz kirakodási dátumtartományt vagy teljesítési heteket.
 6. Rendezd a jelzett dátumeltéréseket és útvonalválasztásokat. Ellenőrizd a listát, vedd ki a nem importálandó fuvarokat, majd töltsd le az InnoTMS-importot.
 
-A Final External ratesheet **Routes Overview (Road)** adatai és az InnoTMS importsablon be vannak építve az egyetlen `app.py` fájlba. Ezek az oldalsávban új XLSX feltöltésével lecserélhetők. Az eredeti 47 mintafuvar nincs a beépített sablonban.
+A Final External ratesheet **Routes Overview (Road)** adatai és az InnoTMS importsablon be vannak építve az egyetlen `app.py` fájlba. Ezek a Forrásfájlok résznél új XLSX feltöltésével lecserélhetők. Az eredeti 47 mintafuvar nincs a beépített sablonban.
 
 ## Google Sheets, zárt megosztással
 

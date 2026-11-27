@@ -498,38 +498,62 @@ def brand_asset64(name):
     return base64.b64encode((Path(__file__).parent / 'assets' / name).read_bytes()).decode()
 
 
+NAVY, YELLOW, BG, BORDER, MUTED = '#2A3756', '#F2E47D', '#F4F5F8', '#E3E6EC', '#5B6475'
+
+
 def render_brand():
+    """A2 arculat: navy felső sáv logóval és morzsamenüvel, teljes szélességű tartalom."""
     root = Path(__file__).parent
     st.set_page_config(page_title='Hartmann fuvarimport | Bábolna Sped',
-                       page_icon=str(root / 'assets' / 'logo_ui.png'), layout='wide')
+                       page_icon=str(root / 'assets' / 'logo_ui.png'), layout='wide',
+                       initial_sidebar_state='collapsed')
     fonts = ''.join(f'@font-face{{font-family:{family};src:url(data:font/ttf;base64,{brand_asset64(filename)})}}'
                     for family, filename in [('Fira', 'FiraSans-Regular.ttf'), ('Montserrat', 'Montserrat.ttf')])
-    st.markdown('<style>' + fonts + '''
-    html,body,.stApp{font-family:Fira,sans-serif;color:#2A3756}
-    .stApp{background:#F6F7F9}
-    h1,h2,h3{font-family:Montserrat,sans-serif!important;color:#2A3756}
-    [data-testid="stSidebar"]{background:#FFF;border-right:1px solid #D1D5DB}
-    [data-testid="stSidebar"] [data-testid="stImage"]{background:white;padding:8px;border-radius:8px}
-    [data-testid="stSidebar"] p,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] label{color:#2A3756}
-    [data-testid="stMetric"]{background:white;padding:22px;border-radius:14px;border:1px solid #D1D5DB}
-    [data-testid="stMetricValue"]{font-size:30px;font-weight:700;letter-spacing:-0.5px}
-    [data-testid="stMetricLabel"]{font-size:13px;color:#657087}
-    [data-testid="stFileUploader"]{background:white;padding:16px;border:1px solid #D1D5DB;border-radius:14px}
-    [data-testid="stAlert"],[data-testid="stExpander"]{border-radius:12px}
-    div.stButton>button[kind="primary"]{background:#F2E47D;color:#2A3756;border:0;font-weight:700}
-    div.stDownloadButton>button{border:1px solid #D1D5DB;border-radius:9px;background:#F2E47D;color:#2A3756;padding:12px 24px}
-    .block-container{padding-top:2rem;max-width:1700px}
-    .brandbar{background:#2A3756;color:white;padding:16px 24px;border-radius:12px;margin-bottom:22px}
-    .brandbar span{color:#F2E47D}
+    st.markdown('<style>' + fonts + f'''
+    html,body,.stApp{{font-family:Fira,sans-serif;color:#1F2937}}
+    .stApp{{background:{BG}}}
+    header[data-testid="stHeader"]{{display:none}}
+    [data-testid="stSidebar"],[data-testid="collapsedControl"]{{display:none}}
+    .block-container{{padding-top:0;max-width:1360px}}
+    h1,h2,h3,h4{{font-family:Montserrat,sans-serif!important;color:{NAVY}}}
+    .topbar{{background:{NAVY};color:#fff;margin:0 calc(50% - 50vw) 24px;padding:0 calc(50vw - 50% + 1rem)}}
+    .topbar-in{{min-height:64px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}}
+    .topbar img{{height:40px;background:#fff;border-radius:8px;padding:2px}}
+    .crumb{{display:flex;align-items:center;gap:10px;font-size:14px}}
+    .crumb .apps{{background:rgba(255,255,255,.08);padding:9px 14px;border-radius:10px}}
+    .crumb .sep{{color:#7D88A3}} .crumb .cur{{color:{YELLOW};font-weight:600}}
+    .pagehead h1{{margin:0;font-size:28px;letter-spacing:-.01em}}
+    .pagehead p{{margin:4px 0 0;color:{MUTED};font-size:14px}}
+    .kpi{{background:#fff;border:1px solid {BORDER};border-radius:14px;padding:18px 20px;height:100%;
+          display:flex;flex-direction:column;gap:8px}}
+    .kpi.dark{{background:{NAVY};border-color:{NAVY};color:#fff}}
+    .kpi .l{{font-size:13px;color:{MUTED}}} .kpi.dark .l{{color:#C9D0DF}}
+    .kpi .v{{font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;color:{NAVY};
+             font-variant-numeric:tabular-nums;letter-spacing:-.02em}}
+    .kpi.dark .v{{color:#fff}}
+    .kpi .s{{font-size:12px;color:{MUTED}}} .kpi.dark .s{{color:#C9D0DF}}
+    .note{{background:#FBF7D9;border:1px solid #E9DC7A;border-radius:12px;padding:12px 16px;
+           font-size:14px;color:{NAVY};margin:6px 0 14px}}
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"]{{background:{NAVY}}}
+    div.stDownloadButton>button,div.stButton>button[kind="primary"]{{background:{YELLOW};color:{NAVY};
+        border:0;border-radius:10px;font-weight:600;min-height:44px}}
+    [data-testid="stExpander"],[data-testid="stFileUploader"]{{background:#fff;border-radius:12px}}
+    [data-testid="stAlert"]{{border-radius:12px}}
     </style>''', unsafe_allow_html=True)
-    with st.sidebar:
-        st.image(str(root / 'assets' / 'logo_ui.png'), width=230)
-        st.markdown('## Hartmann fuvarimport')
-        st.caption('TRANSPOREON · INNOTMS')
-        st.divider()
-    st.markdown('<div class="brandbar">BÁBOLNA SPED <span>· HARTMANN FUVARIMPORT</span></div>', unsafe_allow_html=True)
-    st.title('Hartmann fuvarimport')
-    st.caption('Válassz időszakot, ellenőrizd a fuvarokat, majd töltsd le az InnoTMS-importot.')
+    st.markdown(f'''<div class="topbar"><div class="topbar-in">
+      <img src="data:image/png;base64,{brand_asset64('logo_ui.png')}" alt="Bábolna Sped">
+      <div class="crumb"><span class="apps">Alkalmazások</span><span class="sep">/</span>
+      <span class="cur">Hartmann fuvarimport</span></div></div></div>''', unsafe_allow_html=True)
+    st.markdown('<div class="pagehead"><h1>Hartmann fuvarimport</h1>'
+                '<p>Transporeon → InnoTMS · Válassz időszakot, ellenőrizd a fuvarokat, majd töltsd le az InnoTMS-importot.</p></div>',
+                unsafe_allow_html=True)
+    st.write('')
+
+
+def kpi(col, label, value, sub='', dark=False):
+    col.markdown(f'<div class="kpi{" dark" if dark else ""}"><span class="l">{label}</span>'
+                 f'<span class="v">{value}</span>' + (f'<span class="s">{sub}</span>' if sub else '') + '</div>',
+                 unsafe_allow_html=True)
 
 
 def use_shared_strings(data):
@@ -681,45 +705,49 @@ def validate_import_row(row, record):
 
 def main():
     render_brand()
-    with st.sidebar:
-        st.header('Forrásfájlok')
-        source = st.file_uploader('1. Odaítélt szállítmányok', type=['xlsx'], key='source')
-        tour_upload = st.file_uploader('2. Odaítélt fuvarok', type=['xlsx'], key='tours')
-        st.subheader('3. Aktuális fuvardíjak')
-        uploaded_rates = None
-        with st.expander('Google Sheets-kapcsolat', expanded=True):
-            url = st.text_input('Díjtáblázat hivatkozása', value=GOOGLE_URL, key='google_url')
-            fetch = st.button('Díjtábla frissítése', key='google_refresh')
-            # Attempt once at session startup, on URL change, or explicit refresh.
-            # Ordinary edits and filters reuse this session's successful read.
-            if st.session_state.get('google_attempted_url') != url or fetch:
-                st.session_state['google_attempted_url'] = url
-                st.session_state.pop('live_rates', None)
-                st.session_state.pop('google_error', None)
-                try:
-                    with st.spinner('Google-díjtábla betöltése…'):
-                        try:
-                            credentials = st.secrets.get('google_service_account')
-                        except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
-                            credentials = None
-                        google_values = fetch_google(url, credentials)
-                        _, header, column = parse_rates(google_values)
-                        st.session_state['live_rates'] = {
-                            'values': google_values, 'url': url,
-                            'at': datetime.now().isoformat(timespec='seconds'),
-                            'price_header': header, 'price_column': column}
-                except Exception:
-                    st.session_state['google_error'] = 'Nem sikerült a Google-díjtábla beolvasása.'
-            live = st.session_state.get('live_rates', {})
-            if live.get('url') == url and not st.session_state.get('google_error'):
-                st.success('Google-díjtábla betöltve.')
-                st.caption('Használt ároszlop: ' + live['price_column'] + ' – ' + live['price_header'])
-            else:
-                st.warning('Nem sikerült a Google-díjtábla beolvasása. Próbáld újra a frissítést, vagy töltsd fel az XLSX-változatát.')
-                uploaded_rates = st.file_uploader('Google-díjtábla XLSX-változata', type=['xlsx'],
-                    key='fallback_rates:' + hashlib.sha256(url.encode()).hexdigest()[:12],
-                    help='A Hartmann fuvardíjak táblázatból letöltött Excel, Rates munkalappal.')
-                st.caption('Zárt táblázathoz olvasási hozzáférésű Google-szolgáltatásfiók állítható be a Streamlit Secretsben.')
+    st.subheader('Forrásfájlok')
+    with st.container(border=True):
+        c_src, c_tour, c_rate = st.columns(3)
+        with c_src:
+            source = st.file_uploader('1. Odaítélt szállítmányok', type=['xlsx'], key='source')
+        with c_tour:
+            tour_upload = st.file_uploader('2. Odaítélt fuvarok', type=['xlsx'], key='tours')
+        with c_rate:
+            st.markdown('**3. Aktuális fuvardíjak**')
+            uploaded_rates = None
+            with st.expander('Google Sheets-kapcsolat', expanded=True):
+                url = st.text_input('Díjtáblázat hivatkozása', value=GOOGLE_URL, key='google_url')
+                fetch = st.button('Díjtábla frissítése', key='google_refresh')
+                # Attempt once at session startup, on URL change, or explicit refresh.
+                # Ordinary edits and filters reuse this session's successful read.
+                if st.session_state.get('google_attempted_url') != url or fetch:
+                    st.session_state['google_attempted_url'] = url
+                    st.session_state.pop('live_rates', None)
+                    st.session_state.pop('google_error', None)
+                    try:
+                        with st.spinner('Google-díjtábla betöltése…'):
+                            try:
+                                credentials = st.secrets.get('google_service_account')
+                            except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
+                                credentials = None
+                            google_values = fetch_google(url, credentials)
+                            _, header, column = parse_rates(google_values)
+                            st.session_state['live_rates'] = {
+                                'values': google_values, 'url': url,
+                                'at': datetime.now().isoformat(timespec='seconds'),
+                                'price_header': header, 'price_column': column}
+                    except Exception:
+                        st.session_state['google_error'] = 'Nem sikerült a Google-díjtábla beolvasása.'
+                live = st.session_state.get('live_rates', {})
+                if live.get('url') == url and not st.session_state.get('google_error'):
+                    st.success('Google-díjtábla betöltve.')
+                    st.caption('Használt ároszlop: ' + live['price_column'] + ' – ' + live['price_header'])
+                else:
+                    st.warning('Nem sikerült a Google-díjtábla beolvasása. Próbáld újra a frissítést, vagy töltsd fel az XLSX-változatát.')
+                    uploaded_rates = st.file_uploader('Google-díjtábla XLSX-változata', type=['xlsx'],
+                        key='fallback_rates:' + hashlib.sha256(url.encode()).hexdigest()[:12],
+                        help='A Hartmann fuvardíjak táblázatból letöltött Excel, Rates munkalappal.')
+                    st.caption('Zárt táblázathoz olvasási hozzáférésű Google-szolgáltatásfiók állítható be a Streamlit Secretsben.')
         with st.expander('Útvonalak és importsablon'):
             route_upload = st.file_uploader('Új Final External ratesheet (opcionális)', type=['xlsx'])
             st.caption('Alapértelmezés: a megadott 2026-os fájl Routes Overview (Road) adatai.')
@@ -744,7 +772,7 @@ def main():
             if not source or not tour_upload:
                 st.info('Töltsd fel mindkét Transporeon-exportot: Odaítélt szállítmányok és Odaítélt fuvarok.')
             else:
-                st.info('A Google-kapcsolat hibáját javítsd a frissítéssel, vagy töltsd fel a díjtábla XLSX-változatát a bal oldalon.')
+                st.info('A Google-kapcsolat hibáját javítsd a frissítéssel, vagy töltsd fel a díjtábla XLSX-változatát a Forrásfájlok résznél.')
             st.markdown('**A feldolgozás menete**\n\n1. A két export párosítása fuvarszám alapján.\n2. Dátum- és útvonaleltérések rendezése.\n3. Fuvardíjak ellenőrzése és az importfájl letöltése.')
             return
         source_bytes = source.getvalue()
@@ -830,10 +858,11 @@ def main():
         return code + ' · ' + entry['description']
     st.caption(f'{origin} · Használt ároszlop: {price_column} – {price_header} · Pénznem: EUR')
     metrics = st.columns(4)
-    metrics[0].metric('Szűrt szállítmánysor', count)
-    metrics[1].metric('Fuvar a szűrésben', len(groups))
-    metrics[2].metric('Összevont fuvar', sum(len(g['rows']) > 1 for g in groups))
-    metrics[3].metric('Eltérő dátumú fuvar', sum(bool(g['date_conflicts']) for g in groups))
+    kpi(metrics[0], 'Szűrt szállítmánysor', count, dark=True)
+    kpi(metrics[1], 'Fuvar a szűrésben', len(groups))
+    kpi(metrics[2], 'Összevont fuvar', sum(len(g['rows']) > 1 for g in groups))
+    kpi(metrics[3], 'Eltérő dátumú fuvar', sum(bool(g['date_conflicts']) for g in groups))
+    st.write('')
     st.caption('A berakodás és kirakodás alapértelmezett napja a forrás megfelelő „ettől” dátuma. A lista dátumai szerkeszthetők. 70 cbm-ig egységár, 70 cbm felett fix díj; kerekítés csak a végösszegnél.')
     decisions = {}
     exceptions = [g for g in groups if g['date_conflicts'] or g['different'] or g['errors']]
@@ -993,9 +1022,10 @@ def main():
         else:
             approved.append(rec)
     left, right = st.columns(2)
-    left.metric('Kijelölt, hibamentes fuvar', len(approved))
+    kpi(left, 'Kijelölt, hibamentes fuvar', len(approved), dark=True)
     total = sum((r['price'] for r in approved), Decimal(0))
-    right.metric('Fuvardíj összesen', f'{total:,.2f} EUR'.replace(',', ' '))
+    kpi(right, 'Fuvardíj összesen', f'{total:,.2f} EUR'.replace(',', ' '))
+    st.write('')
     manual_count = sum(r.get('manual_price', False) for r in approved)
     if manual_count:
         st.warning(f'{manual_count} fuvar kézzel megadott fuvardíjjal szerepel az összegben és az exportban.')
