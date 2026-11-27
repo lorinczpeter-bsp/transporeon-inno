@@ -539,6 +539,9 @@ def render_brand():
         border:0;border-radius:10px;font-weight:600;min-height:44px}}
     [data-testid="stExpander"],[data-testid="stFileUploader"]{{background:#fff;border-radius:12px}}
     [data-testid="stAlert"]{{border-radius:12px}}
+    [data-testid="stExpander"] [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stExpander"] [data-testid="stLayoutWrapper"]>div[data-testid="stVerticalBlock"]{{background:#fff;border-radius:12px}}
+    [data-testid="stExpander"] summary p{{font-family:Montserrat,sans-serif;font-weight:600;font-size:17px;color:{NAVY}}}
     </style>''', unsafe_allow_html=True)
     st.markdown(f'''<div class="topbar"><div class="topbar-in">
       <img src="data:image/png;base64,{brand_asset64('logo_ui.png')}" alt="Bábolna Sped">
@@ -705,54 +708,60 @@ def validate_import_row(row, record):
 
 def main():
     render_brand()
-    st.subheader('Forrásfájlok')
-    with st.container(border=True):
+    with st.expander('Forrásfájlok', expanded=True):
         c_src, c_tour, c_rate = st.columns(3)
-        with c_src:
-            source = st.file_uploader('1. Odaítélt szállítmányok', type=['xlsx'], key='source')
-        with c_tour:
-            tour_upload = st.file_uploader('2. Odaítélt fuvarok', type=['xlsx'], key='tours')
-        with c_rate:
-            st.markdown('**3. Aktuális fuvardíjak**')
+        with c_src, st.container(border=True):
+            st.markdown('**1. Odaítélt szállítmányok**')
+            source = st.file_uploader('1. Odaítélt szállítmányok', type=['xlsx'], key='source',
+                                      label_visibility='collapsed')
+        with c_tour, st.container(border=True):
+            st.markdown('**2. Odaítélt fuvarok**')
+            tour_upload = st.file_uploader('2. Odaítélt fuvarok', type=['xlsx'], key='tours',
+                                           label_visibility='collapsed')
+        with c_rate, st.container(border=True):
+            st.markdown('**3. Aktuális fuvardíjak** · Google Sheets-kapcsolat')
             uploaded_rates = None
-            with st.expander('Google Sheets-kapcsolat', expanded=True):
-                url = st.text_input('Díjtáblázat hivatkozása', value=GOOGLE_URL, key='google_url')
-                fetch = st.button('Díjtábla frissítése', key='google_refresh')
-                # Attempt once at session startup, on URL change, or explicit refresh.
-                # Ordinary edits and filters reuse this session's successful read.
-                if st.session_state.get('google_attempted_url') != url or fetch:
-                    st.session_state['google_attempted_url'] = url
-                    st.session_state.pop('live_rates', None)
-                    st.session_state.pop('google_error', None)
-                    try:
-                        with st.spinner('Google-díjtábla betöltése…'):
-                            try:
-                                credentials = st.secrets.get('google_service_account')
-                            except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
-                                credentials = None
-                            google_values = fetch_google(url, credentials)
-                            _, header, column = parse_rates(google_values)
-                            st.session_state['live_rates'] = {
-                                'values': google_values, 'url': url,
-                                'at': datetime.now().isoformat(timespec='seconds'),
-                                'price_header': header, 'price_column': column}
-                    except Exception:
-                        st.session_state['google_error'] = 'Nem sikerült a Google-díjtábla beolvasása.'
-                live = st.session_state.get('live_rates', {})
-                if live.get('url') == url and not st.session_state.get('google_error'):
-                    st.success('Google-díjtábla betöltve.')
-                    st.caption('Használt ároszlop: ' + live['price_column'] + ' – ' + live['price_header'])
-                else:
-                    st.warning('Nem sikerült a Google-díjtábla beolvasása. Próbáld újra a frissítést, vagy töltsd fel az XLSX-változatát.')
-                    uploaded_rates = st.file_uploader('Google-díjtábla XLSX-változata', type=['xlsx'],
-                        key='fallback_rates:' + hashlib.sha256(url.encode()).hexdigest()[:12],
-                        help='A Hartmann fuvardíjak táblázatból letöltött Excel, Rates munkalappal.')
-                    st.caption('Zárt táblázathoz olvasási hozzáférésű Google-szolgáltatásfiók állítható be a Streamlit Secretsben.')
-        with st.expander('Útvonalak és importsablon'):
-            route_upload = st.file_uploader('Új Final External ratesheet (opcionális)', type=['xlsx'])
-            st.caption('Alapértelmezés: a megadott 2026-os fájl Routes Overview (Road) adatai.')
-            template_upload = st.file_uploader('Másik InnoTMS-importminta (opcionális)', type=['xlsx'])
-            st.caption('Az eredeti importminta fejlécei és rejtett TP-Meta lapja be vannak építve.')
+            url = st.text_input('Díjtáblázat hivatkozása', value=GOOGLE_URL, key='google_url')
+            fetch = st.button('Díjtábla frissítése', key='google_refresh')
+            # Attempt once at session startup, on URL change, or explicit refresh.
+            # Ordinary edits and filters reuse this session's successful read.
+            if st.session_state.get('google_attempted_url') != url or fetch:
+                st.session_state['google_attempted_url'] = url
+                st.session_state.pop('live_rates', None)
+                st.session_state.pop('google_error', None)
+                try:
+                    with st.spinner('Google-díjtábla betöltése…'):
+                        try:
+                            credentials = st.secrets.get('google_service_account')
+                        except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
+                            credentials = None
+                        google_values = fetch_google(url, credentials)
+                        _, header, column = parse_rates(google_values)
+                        st.session_state['live_rates'] = {
+                            'values': google_values, 'url': url,
+                            'at': datetime.now().isoformat(timespec='seconds'),
+                            'price_header': header, 'price_column': column}
+                except Exception:
+                    st.session_state['google_error'] = 'Nem sikerült a Google-díjtábla beolvasása.'
+            live = st.session_state.get('live_rates', {})
+            if live.get('url') == url and not st.session_state.get('google_error'):
+                st.success('Google-díjtábla betöltve.')
+                st.caption('Használt ároszlop: ' + live['price_column'] + ' – ' + live['price_header'])
+            else:
+                st.warning('Nem sikerült a Google-díjtábla beolvasása. Próbáld újra a frissítést, vagy töltsd fel az XLSX-változatát.')
+                uploaded_rates = st.file_uploader('Google-díjtábla XLSX-változata', type=['xlsx'],
+                    key='fallback_rates:' + hashlib.sha256(url.encode()).hexdigest()[:12],
+                    help='A Hartmann fuvardíjak táblázatból letöltött Excel, Rates munkalappal.')
+                st.caption('Zárt táblázathoz olvasási hozzáférésű Google-szolgáltatásfiók állítható be a Streamlit Secretsben.')
+        with st.container(border=True):
+            st.markdown('**Útvonalak és importsablon** (opcionális)')
+            c_route, c_tpl = st.columns(2)
+            with c_route:
+                route_upload = st.file_uploader('Új Final External ratesheet (opcionális)', type=['xlsx'])
+                st.caption('Alapértelmezés: a megadott 2026-os fájl Routes Overview (Road) adatai.')
+            with c_tpl:
+                template_upload = st.file_uploader('Másik InnoTMS-importminta (opcionális)', type=['xlsx'])
+                st.caption('Az eredeti importminta fejlécei és rejtett TP-Meta lapja be vannak építve.')
     try:
         if uploaded_rates is not None:
             rate_bytes = uploaded_rates.getvalue()
