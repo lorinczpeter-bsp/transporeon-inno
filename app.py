@@ -504,6 +504,10 @@ NAVY, YELLOW, BG, BORDER, MUTED = '#2A3756', '#F2E47D', '#F4F5F8', '#E3E6EC', '#
 def render_brand():
     """A2 arculat: navy felső sáv logóval és morzsamenüvel, teljes szélességű tartalom."""
     import sugo
+    import bsp_guard
+    if not hasattr(bsp_guard, 'help_html'):  # Streamlit Cloud frissítés után a régi modul maradhat a memóriában
+        import importlib
+        importlib.reload(bsp_guard)
     from bsp_guard import help_html, portal_link_html
     root = Path(__file__).parent
     st.set_page_config(page_title='Hartmann fuvarimport | Bábolna Sped',
