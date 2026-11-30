@@ -503,7 +503,8 @@ NAVY, YELLOW, BG, BORDER, MUTED = '#2A3756', '#F2E47D', '#F4F5F8', '#E3E6EC', '#
 
 def render_brand():
     """A2 arculat: navy felső sáv logóval és morzsamenüvel, teljes szélességű tartalom."""
-    from bsp_guard import portal_link_html
+    import sugo
+    from bsp_guard import help_html, portal_link_html
     root = Path(__file__).parent
     st.set_page_config(page_title='Hartmann fuvarimport | Bábolna Sped',
                        page_icon=str(root / 'assets' / 'logo_ui.png'), layout='wide',
@@ -547,7 +548,8 @@ def render_brand():
     st.markdown(f'''<div class="topbar"><div class="topbar-in">
       <img src="data:image/png;base64,{brand_asset64('logo_ui.png')}" alt="Bábolna Sped">
       <div class="crumb">{portal_link_html()}<span class="sep">/</span>
-      <span class="cur">Hartmann fuvarimport</span></div></div></div>''', unsafe_allow_html=True)
+      <span class="cur">Hartmann fuvarimport</span></div>
+      {help_html(sugo.CIM, sugo.BEVEZETO, sugo.FEJEZETEK, sugo.LABLEC)}</div></div>''', unsafe_allow_html=True)
     st.markdown('<div class="pagehead"><h1>Hartmann fuvarimport</h1>'
                 '<p>Transporeon → InnoTMS · Válassz időszakot, ellenőrizd a fuvarokat, majd töltsd le az InnoTMS-importot.</p></div>',
                 unsafe_allow_html=True)
