@@ -561,6 +561,13 @@ def render_brand():
     st.write('')
 
 
+def hu_number(value, decimals=2):
+    """Display-only Hungarian number format: space thousands separator, decimal comma."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return ''
+    return f'{value:,.{decimals}f}'.replace(',', ' ').replace('.', ',')
+
+
 def kpi(col, label, value, sub='', dark=False):
     col.markdown(f'<div class="kpi{" dark" if dark else ""}"><span class="l">{label}</span>'
                  f'<span class="v">{value}</span>' + (f'<span class="s">{sub}</span>' if sub else '') + '</div>',
@@ -688,6 +695,16 @@ def remember_table_edits(editor_key, override_key, ids):
         index = int(row_index)
         if 0 <= index < len(ids):
             saved.setdefault(ids[index], {}).update(changes)
+
+
+def set_all_import(value, editor_key, override_key, initial_key, ids):
+    """Select or clear every row for import, keeping the other table edits."""
+    remember_table_edits(editor_key, override_key, ids)
+    saved = st.session_state.setdefault(override_key, {})
+    for tour_id in ids:
+        saved.setdefault(tour_id, {})['Import'] = value
+    st.session_state.pop(editor_key, None)
+    st.session_state.pop(initial_key, None)
 
 
 def validate_import_row(row, record):
@@ -1026,18 +1043,23 @@ def main():
             attention.add(index)
     styled = frame.style.apply(
         lambda row: ['background-color: #FFF0ED; color: #9C2222' if row.name in attention else '' for _ in row], axis=1
+    ).format({'Súly (kg)': lambda v: hu_number(v, 3), 'Térfogat (cbm)': lambda v: hu_number(v, 3),
+              'Fuvardíj (EUR)': lambda v: hu_number(v, 2)}
     ).set_uuid('hartmann_import')
+    ids = list(frame['Fuvar sz.'])
+    select_all, select_none, _ = st.columns([1, 1, 4])
+    select_all.button('Mindet kijelöl', key=key('select_all'), width='stretch',
+        on_click=set_all_import, args=(True, editor_key, override_key, initial_key, ids))
+    select_none.button('Kijelölés törlése', key=key('select_none'), width='stretch',
+        on_click=set_all_import, args=(False, editor_key, override_key, initial_key, ids))
     edited = st.data_editor(styled, hide_index=True, width='stretch', height=500,
         disabled=[c for c in frame.columns if c not in ['Import', 'Berakodás', 'Kirakodás', 'Kézi fuvardíj (EUR)']],
         column_config={'Import': st.column_config.CheckboxColumn('Import'),
                        'Berakodás': st.column_config.DateColumn(format='YYYY.MM.DD'),
                        'Kirakodás': st.column_config.DateColumn(format='YYYY.MM.DD'),
-                       'Súly (kg)': st.column_config.NumberColumn(format='%.3f'),
-                       'Térfogat (cbm)': st.column_config.NumberColumn(format='%.3f'),
-                       'Kézi fuvardíj (EUR)': st.column_config.NumberColumn(format='%.2f', min_value=0.01, step=0.01),
-                       'Fuvardíj (EUR)': st.column_config.NumberColumn(format='%.2f')},
+                       'Kézi fuvardíj (EUR)': st.column_config.NumberColumn(format='%.2f', min_value=0.01, step=0.01)},
         key=editor_key, on_change=remember_table_edits,
-        args=(editor_key, override_key, list(frame['Fuvar sz.'])))
+        args=(editor_key, override_key, ids))
     approved, problems = [], []
     for row in edited.to_dict('records'):
         if not row['Import']:
@@ -1050,7 +1072,7 @@ def main():
     left, right = st.columns(2)
     kpi(left, 'Kijelölt, hibamentes fuvar', len(approved), dark=True)
     total = sum((r['price'] for r in approved), Decimal(0))
-    kpi(right, 'Fuvardíj összesen', f'{total:,.2f} EUR'.replace(',', ' '))
+    kpi(right, 'Fuvardíj összesen', f'{hu_number(total)} EUR')
     st.write('')
     manual_count = sum(r.get('manual_price', False) for r in approved)
     if manual_count:
@@ -1079,8 +1101,9 @@ def main():
         if rec['band']:
             b = rec['band']
             volume = rec['group']['sums']['Mennyiség']
-            formula = f'{volume} cbm × {b["price"]} EUR/cbm' if volume <= 70 else f'Fix díj: {b["price"]} EUR'
-            st.write(f'{rec["route"]} · Rates!{price_column}{b["row"]} · {formula} = {rec["price"]} EUR')
+            formula = (f'{hu_number(volume, 3)} cbm × {hu_number(b["price"])} EUR/cbm' if volume <= 70
+                       else f'Fix díj: {hu_number(b["price"])} EUR')
+            st.write(f'{rec["route"]} · Rates!{price_column}{b["row"]} · {formula} = {hu_number(rec["price"])} EUR')
     st.caption('Az alkalmazás letölthető fájlt készít; az InnoTMS-be történő feltöltést te végzed. Az ismeretlen státuszmezők és a módosítás időpontja üresen maradnak.')
 
 
