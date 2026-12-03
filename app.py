@@ -28,6 +28,7 @@ DEFAULT_ROUTES = [{'country_name': 'Albania', 'route': 'AL001', 'description': '
 SOURCE_FIELDS = ['Fuvar sz.', 'Szállítmánysz.', 'Szállítmány-ID', 'Súly', 'Súly egysége',
                  'Mennyiség', 'Térfogat egysége', 'Cég neve - Kirakodási hely',
                  'Ország - Kirakodási hely', 'Postai irányítószám - Kirakodási hely',
+                 'Utcanév és házsz. - Kirakodási hely',
                  'Berakodás dátuma ettől', 'Berakodás dátuma eddig',
                  'Kirakodás dátuma (ettől)', 'Kirakodás dátuma (eddig)']
 DATE_FIELDS = ['Berakodás dátuma ettől', 'Berakodás dátuma eddig',
@@ -649,6 +650,11 @@ def create_export(template, records):
             return '-'.join([text(r.get(f'Ország - {prefix}')), text(r.get(f'Postai irányítószám - {prefix}'))]) + ' ' + text(r.get(f'Város - {prefix}'))
         # Both 'Fuvar sz.' and 'Megbízó további számai' get the customer reference;
         # the Transporeon tour number (starting with 2) is not exported.
+        # Célállomás: 'HU-9073 Város' followed by the unloading street address.
+        destination = station('Kirakodási hely')
+        street = text(r.get('Utcanév és házsz. - Kirakodási hely'))
+        if street:
+            destination = f'{destination}, {street}'
         values = [g['customer_reference'], g['customer_reference'], text(r.get('Cég neve - Kirakodási hely')),
                   text(r.get('Ország - Kirakodási hely')), text(r.get('Postai irányítószám - Kirakodási hely')),
                   text(r.get('Város - Kirakodási hely')), text(r.get('Rendsz.')),
@@ -656,7 +662,7 @@ def create_export(template, records):
                   '', '', '', float(g['sums']['Súly']), float(g['sums']['Súly']), 'kg',
                   float(g['sums']['Mennyiség']), 'cbm', len(g['rows']), '', '',
                   text(r.get('Megjegyzés - Kirakodási hely')), text(r.get('Megbízó')),
-                  station('Berakodási hely'), station('Kirakodási hely'),
+                  station('Berakodási hely'), destination,
                   text(r.get('Cég neve - Berakodási hely')), text(r.get('Postai irányítószám - Berakodási hely')),
                   text(r.get('Város - Berakodási hely')), text(r.get('Ország - Berakodási hely')),
                   float(rec['price'])]
