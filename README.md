@@ -45,7 +45,7 @@ Az import az eredeti 30 oszlopot, azok sorrendjét, a két „Súly” oszlopot 
 
 A felület a jutalékelszámolási alkalmazás Bábolna Sped arculatát használja: sötétkék (#2A3756), sárga (#F2E47D), világos háttér, eredeti logó, Fira Sans és Montserrat betűtípusok. Az importfájlba nem kerül arculati elem. Az eredeti importsablon fejléc- és adatsorformátumait, számozási/dátumformátumait, oszlopszélességeit és munkalap-beállításait használjuk; nincs hozzáadott szűrő, rögzített fejléc vagy új színezés.
 
-A „Megbízó további számai” eredete a megadott forrásból nem azonosítható: kezdetben üres, kézzel kitölthető. A rendszám a forrásból jön; az azonosítatlan céloldali státuszok és az „Utoljára módosítva” üresen maradnak. Az odaítélés időpontját nem nevezzük át módosítási időpontnak.
+Az exportban a „Fuvar sz.” és a „Megbízó további számai” oszlopba is az Odaítélt-fuvarok „Megbízó további számai” értéke kerül. A Transporeon fuvarszám (2-vel kezdődő) nem kerül az exportba; a felületi táblázat csak a sorok azonosítására használja. A rendszám a forrásból jön; az azonosítatlan céloldali státuszok és az „Utoljára módosítva” üresen maradnak. Az odaítélés időpontját nem nevezzük át módosítási időpontnak.
 
 Az export csak akkor érhető el, ha minden **kijelölt** fuvarnak van megfelelő dátuma, útvonala, súlya, térfogata és ára. A hibás tételek kijelölése kivehető; nincs néma kihagyás. Az alkalmazás nem tudja, mely fuvarok szerepelnek már az InnoTMS-ben: ezt a kijelöléskor ellenőrizni kell.
 

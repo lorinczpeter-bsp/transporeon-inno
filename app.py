@@ -647,7 +647,9 @@ def create_export(template, records):
         time_range = f'{t0:%H:%M} - {t1:%H:%M}' if t0 and t1 else ''
         def station(prefix):
             return '-'.join([text(r.get(f'Ország - {prefix}')), text(r.get(f'Postai irányítószám - {prefix}'))]) + ' ' + text(r.get(f'Város - {prefix}'))
-        values = [g['tour_number'], g['customer_reference'], text(r.get('Cég neve - Kirakodási hely')),
+        # Both 'Fuvar sz.' and 'Megbízó további számai' get the customer reference;
+        # the Transporeon tour number (starting with 2) is not exported.
+        values = [g['customer_reference'], g['customer_reference'], text(r.get('Cég neve - Kirakodási hely')),
                   text(r.get('Ország - Kirakodási hely')), text(r.get('Postai irányítószám - Kirakodási hely')),
                   text(r.get('Város - Kirakodási hely')), text(r.get('Rendsz.')),
                   loading_date.isoformat(), unloading_date.isoformat(), time_range,
