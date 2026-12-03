@@ -1057,7 +1057,12 @@ def main():
         column_config={'Import': st.column_config.CheckboxColumn('Import'),
                        'Berakodás': st.column_config.DateColumn(format='YYYY.MM.DD'),
                        'Kirakodás': st.column_config.DateColumn(format='YYYY.MM.DD'),
-                       'Kézi fuvardíj (EUR)': st.column_config.NumberColumn(format='%.2f', min_value=0.01, step=0.01)},
+                       # Styler supplies the Hungarian display text; only force right alignment here.
+                       'Súly (kg)': st.column_config.Column(alignment='right'),
+                       'Térfogat (cbm)': st.column_config.Column(alignment='right'),
+                       'Fuvardíj (EUR)': st.column_config.Column(alignment='right'),
+                       # Editable column: Styler formats are ignored, so follow the browser locale (HU: 1 234,5).
+                       'Kézi fuvardíj (EUR)': st.column_config.NumberColumn(format='localized', min_value=0.01, step=0.01)},
         key=editor_key, on_change=remember_table_edits,
         args=(editor_key, override_key, ids))
     approved, problems = [], []
